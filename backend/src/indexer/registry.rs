@@ -7,7 +7,7 @@ use std::{fmt, io::BufReader, time::Duration};
 use tokio::{sync::mpsc, time::sleep};
 
 const BATCH_SIZE: usize = 500;
-const SNAPSHOT_SECONDS: i64 = 6 * 3600;
+const SNAPSHOT_SECONDS: i64 = 60 * 60;
 
 struct Validator {
     index: i64,
@@ -137,11 +137,15 @@ pub(super) async fn snapshot(pool: &PgPool, node: &Node, seconds_per_slot: i64) 
     let Some(checkpoint) = finalized else {
         return Ok(());
     };
-    if previous.is_some_and(|s| checkpoint * epoch_size - s < SNAPSHOT_SECONDS / seconds_per_slot) {
+    let snapshot_due = |slot: i64| {
+        previous
+            .is_none_or(|last| (slot - last).saturating_mul(seconds_per_slot) >= SNAPSHOT_SECONDS)
+    };
+    if !snapshot_due(checkpoint * epoch_size) {
         return Ok(());
     }
     let state = node.header("finalized").await?;
-    if previous.is_some_and(|s| state.slot <= s) {
+    if !snapshot_due(state.slot) {
         return Ok(());
     }
     let url = format!(

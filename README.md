@@ -66,7 +66,7 @@ Compose reads these settings from the environment or the project-root `.env`. A 
 
 The indexer follows parent roots to confirm skipped slots. After an observed reorganization, it updates the canonical chain and keeps displaced blocks available by root. Failed batches are retried. Epoch totals reflect the indexed range.
 
-Validator snapshots come from finalized state and refresh roughly every six hours. A snapshot becomes visible after the entire registry has been read. Participation and voting stake use Lighthouse’s validator inclusion API or Prysm’s validator participation API. These fields stay empty when the node does not supply the measurements. See the [Beacon API specification](https://ethereum.github.io/beacon-APIs/) and [Lighthouse inclusion API](https://lighthouse-book.sigmaprime.io/api_validator_inclusion.html).
+The indexer collects a validator snapshot once the finalized state has advanced by at least one hour since the previous snapshot. A snapshot becomes visible after the entire registry has been read. Participation and voting stake use Lighthouse’s validator inclusion API or Prysm’s validator participation API. These fields stay empty when the node does not supply the measurements. See the [Beacon API specification](https://ethereum.github.io/beacon-APIs/) and [Lighthouse inclusion API](https://lighthouse-book.sigmaprime.io/api_validator_inclusion.html).
 
 ## Administration and agents
 

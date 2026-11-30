@@ -26,6 +26,8 @@ async fn mock_node(
     let chain: &[(i64, i64)] = match version {
         0 => &[(100, 100), (101, 101), (103, 103), (105, 105)],
         1 => &[(100, 100), (101, 101), (104, 204), (105, 205)],
+        4 => &[(399, 399)],
+        5 => &[(400, 400)],
         _ => &[(100, 100), (101, 101), (104, 204), (105, 205), (106, 206)],
     };
     let path = uri.path();
@@ -208,6 +210,21 @@ async fn live_indexer(pool: PgPool) -> Result<()> {
         ..spec
     };
     assert!(index_batch(&pool, &node, &wrong_network, 6).await.is_err());
+
+    // The checkpoint at slot 400 is one hour after the snapshot at slot 100.
+    // A skipped checkpoint slot can leave the finalized block one slot short.
+    sqlx::query("UPDATE chain_state SET finalized_epoch=100, current_slot=408 WHERE id=1")
+        .execute(&pool)
+        .await?;
+    for (scenario, expected_slot) in [(4, 100), (5, 400)] {
+        version.store(scenario, Ordering::Relaxed);
+        registry::snapshot(&pool, &node, spec.slot_seconds).await?;
+        let saved: i64 =
+            sqlx::query_scalar("SELECT validator_snapshot_slot FROM chain_state WHERE id=1")
+                .fetch_one(&pool)
+                .await?;
+        assert_eq!(saved, expected_slot);
+    }
     server.abort();
     Ok(())
 }

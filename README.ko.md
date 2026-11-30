@@ -66,7 +66,7 @@ Compose는 환경 변수 또는 저장소 루트의 `.env`에서 설정을 읽�
 
 인덱서는 블록의 부모 루트를 따라가며 누락 슬롯을 확인합니다. 체인 재구성을 관측하면 정식 체인을 갱신하고 교체된 블록도 루트로 조회할 수 있게 보존합니다. 실패한 배치는 다시 시도합니다. 에포크별 집계는 실제 수집 범위를 기준으로 합니다.
 
-검증인 스냅샷은 확정 상태에서 읽어 약 6시간 간격으로 갱신하며, 검증인 전체를 읽은 뒤 한꺼번에 반영합니다. 참여율과 투표 지분은 Lighthouse의 validator inclusion API 또는 Prysm의 validator participation API에서 읽습니다. 노드가 측정값을 제공하지 않으면 해당 항목은 비워 둡니다. [Beacon API 명세](https://ethereum.github.io/beacon-APIs/) · [Lighthouse 참여 지표 API](https://lighthouse-book.sigmaprime.io/api_validator_inclusion.html)
+마지막 검증인 스냅샷 이후 체인의 확정 상태가 1시간 이상 전진하면 새 스냅샷을 수집합니다. 검증인 전체를 읽은 뒤 한꺼번에 반영합니다. 참여율과 투표 지분은 Lighthouse의 validator inclusion API 또는 Prysm의 validator participation API에서 읽습니다. 노드가 측정값을 제공하지 않으면 해당 항목은 비워 둡니다. [Beacon API 명세](https://ethereum.github.io/beacon-APIs/) · [Lighthouse 참여 지표 API](https://lighthouse-book.sigmaprime.io/api_validator_inclusion.html)
 
 ## 관리 콘솔과 에이전트
 
