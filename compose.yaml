@@ -36,6 +36,8 @@ services:
     build: ./frontend
     environment:
       API_BASE_URL: http://api:8080
+      CF_ACCESS_TEAM_DOMAIN: ${CF_ACCESS_TEAM_DOMAIN:-}
+      CF_ACCESS_AUD: ${CF_ACCESS_AUD:-}
       BODY_SIZE_LIMIT: 1M
       CURRENCY_SYMBOL: ${CURRENCY_SYMBOL:-ETH}
       PORT: 3000

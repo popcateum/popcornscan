@@ -172,7 +172,7 @@
     </div>
     <div class="footer-base">
       <span>{data.brandName} <span class="footer-rule">|</span> Independent beacon chain explorer</span>
-      <div class="footer-links"><a href="/#resources"><Icon name="directory" size={13} /> Resources</a><a href="https://ethereum.github.io/beacon-APIs/"><Icon name="book" size={13} /> Beacon API</a><a href="https://github.com/ethereum/consensus-specs"><Icon name="external" size={12} /> Consensus Specs</a><a href="/admin"><Icon name="user" size={13} /> Administration</a></div>
+      <div class="footer-links"><a href="/#resources"><Icon name="directory" size={13} /> Resources</a><a href="https://ethereum.github.io/beacon-APIs/"><Icon name="book" size={13} /> Beacon API</a><a href="https://github.com/ethereum/consensus-specs"><Icon name="external" size={12} /> Consensus Specs</a><a href="/admin" data-sveltekit-reload data-sveltekit-preload-data="off"><Icon name="user" size={13} /> Administration</a></div>
     </div>
   </div>
 </footer>

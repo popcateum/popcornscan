@@ -53,6 +53,12 @@ Compose는 환경 변수 또는 저장소 루트의 `.env`에서 설정을 읽�
 | `MCP_ALLOWED_ORIGINS` | 빈 값 | MCP 호출을 허용할 추가 브라우저 origin 목록. 쉼표로 구분합니다. |
 | `POSTGRES_PASSWORD` | `local-popcornscan` | 내부 DB 비밀번호. URL에 안전한 문자를 사용합니다. |
 
+### Cloudflare Access로 관리 콘솔 보호
+
+Cloudflare에서 공개 호스트의 `/admin` 경로에 자체 호스팅 Access 앱을 만들고, 허용 정책에 관리자 이메일 주소를 지정합니다. 이메일 일회용 코드 등 로그인 수단을 활성화합니다. 원격 관리 Tunnel에서 이 호스트를 `http://web:3000`으로 연결하고 마지막 규칙을 `http_status:404`로 설정합니다.
+
+서버의 비공개 `.env`에 `COMPOSE_FILE=compose.yaml:compose.cloudflare.yaml`(Linux/macOS), HTTPS 공개 주소 `WEB_ORIGIN`, 팀 도메인 `CF_ACCESS_TEAM_DOMAIN`, 앱 대상 값 `CF_ACCESS_AUD`, 터널 연결 자격 증명 `CLOUDFLARE_TUNNEL_TOKEN`을 지정합니다. `docker compose up --build -d`로 실행한 뒤 프록시가 활성화된 DNS CNAME을 `<tunnel-id>.cfargotunnel.com`에 연결합니다. 관리자는 Access 인증 후 기존 PopcornScan 계정으로 로그인합니다. 웹 서버는 관리자 요청의 Access 토큰 서명을 확인합니다. 탐색기는 공개되며 MCP는 Bearer 토큰으로 인증합니다.
+
 ## 탐색기 데이터
 
 | 화면 | 조회할 수 있는 내용 |
