@@ -53,11 +53,13 @@ Compose reads these settings from the environment or the project-root `.env`. A 
 | `MCP_ALLOWED_ORIGINS` | Empty | Comma-separated additional browser origins allowed to use MCP. |
 | `POSTGRES_PASSWORD` | `local-popcornscan` | Internal database password. Use URL-safe characters. |
 
+For a public live deployment, include `compose.production.yaml` between the base and Cloudflare files. Set a unique `POSTGRES_PASSWORD` before creating the database. The setup job generates separate API, indexer, and migration passwords. The live indexer runs as its own service. To start at genesis on a fresh database, set `INDEXER_BACKFILL_SLOTS` above the current head slot before the first start.
+
 ### Protect the admin console with Cloudflare Access
 
 Create a self-hosted Access application for the public hostname with path `/admin`. Add an Allow policy for the administrator's exact email address and enable a login method such as email one-time PIN. Configure a remotely managed Tunnel to send that hostname to `http://web:3000`, with a final `http_status:404` rule.
 
-In the server's private `.env`, set `COMPOSE_FILE=compose.yaml:compose.cloudflare.yaml` (Linux/macOS), the HTTPS `WEB_ORIGIN`, `CF_ACCESS_TEAM_DOMAIN`, `CF_ACCESS_AUD` and `CLOUDFLARE_TUNNEL_TOKEN`. The last value is the tunnel connector credential. Run `docker compose up --build -d` and point a proxied DNS CNAME at `<tunnel-id>.cfargotunnel.com`. Administrators sign in through Access before using their PopcornScan credentials. The web service verifies the signed Access token on admin requests. The explorer stays public and MCP uses its bearer tokens.
+In the server's private `.env`, set `COMPOSE_FILE=compose.yaml:compose.production.yaml:compose.cloudflare.yaml` (Linux/macOS), the HTTPS `WEB_ORIGIN`, `CF_ACCESS_TEAM_DOMAIN`, `CF_ACCESS_AUD` and `CLOUDFLARE_TUNNEL_TOKEN`. The last value is the tunnel connector credential. Run `docker compose up --build -d` and point a proxied DNS CNAME at `<tunnel-id>.cfargotunnel.com`. Administrators sign in through Access before using their PopcornScan credentials. The web service verifies the signed Access token on admin requests. The explorer stays public and MCP uses its bearer tokens.
 
 ## Explorer data
 

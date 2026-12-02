@@ -9,7 +9,10 @@ mod scheduled;
 mod statistics;
 
 use anyhow::{Context, Result, ensure};
-use sqlx::{PgPool, postgres::PgPoolOptions};
+use sqlx::{
+    PgPool,
+    postgres::{PgConnectOptions, PgPoolOptions},
+};
 use std::env;
 
 async fn initialize(pool: &PgPool, mode: &str, network: &str) -> Result<()> {
@@ -57,22 +60,42 @@ async fn main() -> Result<()> {
         .unwrap_or_else(|_| "8080".into())
         .parse::<u16>()
         .context("Invalid PORT")?;
+    let mut options: PgConnectOptions = url.parse().context("Invalid DATABASE_URL")?;
+    if let Some(path) = env::var_os("DATABASE_PASSWORD_FILE") {
+        let password = std::fs::read_to_string(path).context("Reading database password")?;
+        options = options.password(password.trim_end());
+    }
     let pool = PgPoolOptions::new()
         .max_connections(12)
-        .connect(&url)
+        .connect_with(options)
         .await
         .context("Connecting to PostgreSQL")?;
-    initialize(&pool, mode, &network).await?;
-    let command: Vec<_> = env::args().skip(1).collect();
-    if !command.is_empty() {
-        ensure!(
-            command == ["admin", "bootstrap"],
-            "Expected command: admin bootstrap"
-        );
+    let args: Vec<_> = env::args().skip(1).collect();
+    if args == ["migrate"] {
+        initialize(&pool, mode, &network).await?;
+        sqlx::raw_sql(include_str!("service_grants.sql"))
+            .execute(&pool)
+            .await?;
+        return Ok(());
+    }
+    if args == ["admin", "bootstrap"] {
         return admin::bootstrap_cli(&pool).await;
     }
-    if beacon.is_some() {
-        tokio::spawn(indexer::run(pool.clone()));
+    if args == ["indexer"] {
+        ensure!(beacon.is_some(), "Set BEACON_API_URL for the live indexer");
+        indexer::run(pool).await;
+        anyhow::bail!("Beacon indexer stopped");
+    }
+    if args.is_empty() {
+        initialize(&pool, mode, &network).await?;
+        if beacon.is_some() {
+            tokio::spawn(indexer::run(pool.clone()));
+        }
+    } else {
+        ensure!(
+            args == ["serve"],
+            "Expected serve, indexer, migrate or admin bootstrap"
+        );
     }
     let listener = tokio::net::TcpListener::bind(("0.0.0.0", port)).await?;
     eprintln!(
