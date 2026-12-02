@@ -15,6 +15,7 @@ export const load: LayoutServerLoad = async ({ fetch, depends }) => {
     branding,
     brandName: branding?.headerTitle || DEFAULT_BRAND_NAME,
     network: branding?.displayName || health?.network || 'Beacon Chain',
+    networkExplorerUrl: (health?.network ?? branding?.displayName) === 'Popcateum Mainnet' ? 'https://popcatscan.popcateum.org/' : '/',
     currencySymbol: branding?.currencySymbol || env.CURRENCY_SYMBOL?.trim() || 'ETH'
   };
 };

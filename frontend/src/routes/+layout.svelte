@@ -145,7 +145,10 @@
         <details name="main-menu" class="chain-menu" onpointerenter={(e) => hoverMenu(e, true)} onpointerleave={(e) => hoverMenu(e, false)}>
           <summary onclick={keepHovered} aria-label="Network explorers" title="Network explorers"><ChainIcon src={data.branding?.chainLogo} size={19} /><span>Explorers</span></summary>
           <div class="dropdown">
-            <a href="/"><ChainIcon src={data.branding?.chainLogo} size={15} /><span class="chain-name">{data.network} Explorer</span></a>
+            <a href={data.networkExplorerUrl}>
+              <ChainIcon src={data.branding?.chainLogo} size={15} /><span class="chain-name">{data.network} Explorer</span>
+              {#if data.networkExplorerUrl !== '/'}<Icon name="external" size={12} />{/if}
+            </a>
             <a href="https://etherscan.io">ETH Mainnet Explorer <Icon name="external" size={12} /></a>
           </div>
         </details>
